@@ -67,11 +67,13 @@ window.PROJECTS = [
     "drawings": [
       {
         "src": "img/plan-ankawa-house-ground.webp",
-        "caption": "Ground floor plan"
+        "caption": "Ground floor plan",
+        "half": true
       },
       {
         "src": "img/plan-ankawa-house-first.webp",
-        "caption": "First floor plan"
+        "caption": "First floor plan",
+        "half": true
       }
     ],
     "hero": [
@@ -145,8 +147,24 @@ window.PROJECTS = [
         "caption": "Ground floor plan"
       },
       {
-        "src": "img/p05-details.webp",
-        "caption": "Wall details"
+        "src": "img/wall-verda-logo-wall.webp",
+        "caption": "Reception wall",
+        "half": true
+      },
+      {
+        "src": "img/wall-verda-side-wall.webp",
+        "caption": "Side wall",
+        "half": true
+      },
+      {
+        "src": "img/wall-verda-racket-shelves.webp",
+        "caption": "Racket shelves",
+        "half": true
+      },
+      {
+        "src": "img/wall-verda-glass-planter.webp",
+        "caption": "Glass planter",
+        "half": true
       }
     ],
     "hero": [
@@ -198,7 +216,7 @@ window.PROJECTS = [
     ],
     "drawings": [
       {
-        "src": "img/bb-elevation.webp",
+        "src": "img/wall-best-bazar-side-elevation.webp",
         "caption": "Side elevation"
       }
     ],
@@ -230,8 +248,18 @@ window.PROJECTS = [
         "caption": "Floor plan"
       },
       {
-        "src": "img/j5-drawings.webp",
-        "caption": "Key plan and wall elevations"
+        "src": "img/wall-jewellery-right-wall.webp",
+        "caption": "Right wall"
+      },
+      {
+        "src": "img/wall-jewellery-left-wall.webp",
+        "caption": "Left wall",
+        "half": true
+      },
+      {
+        "src": "img/wall-jewellery-back-wall.webp",
+        "caption": "Back wall",
+        "half": true
       }
     ],
     "hero": [
@@ -258,11 +286,13 @@ window.PROJECTS = [
     "drawings": [
       {
         "src": "img/plan-rehabilitation-centre-ground.webp",
-        "caption": "Ground floor plan"
+        "caption": "Ground floor plan",
+        "half": true
       },
       {
         "src": "img/plan-rehabilitation-centre-first.webp",
-        "caption": "First floor plan"
+        "caption": "First floor plan",
+        "half": true
       }
     ],
     "hero": [
@@ -354,8 +384,14 @@ window.PROJECTS = [
     ],
     "drawings": [
       {
-        "src": "img/b7-details.webp",
-        "caption": "Wall details"
+        "src": "img/wall-boys-bed-wall.webp",
+        "caption": "Bed wall",
+        "half": true
+      },
+      {
+        "src": "img/wall-boys-desk-tv-wall.webp",
+        "caption": "Desk and TV wall",
+        "half": true
       }
     ],
     "hero": [
@@ -387,8 +423,14 @@ window.PROJECTS = [
         "caption": "Floor plan"
       },
       {
-        "src": "img/w9-walls.webp",
-        "caption": "Wall elevations"
+        "src": "img/wall-bathroom-vanity-wall.webp",
+        "caption": "Vanity wall",
+        "half": true
+      },
+      {
+        "src": "img/wall-bathroom-left-wall.webp",
+        "caption": "Left wall",
+        "half": true
       }
     ],
     "hero": [
@@ -454,8 +496,28 @@ window.PROJECTS = [
         "caption": "Floor plan"
       },
       {
-        "src": "img/k12-plan.webp",
-        "caption": "Wall elevations"
+        "src": "img/wall-kitchen-window-wall.webp",
+        "caption": "Window wall"
+      },
+      {
+        "src": "img/wall-kitchen-oven-wall.webp",
+        "caption": "Oven wall",
+        "half": true
+      },
+      {
+        "src": "img/wall-kitchen-sink-wall.webp",
+        "caption": "Sink wall",
+        "half": true
+      },
+      {
+        "src": "img/wall-kitchen-tv-wall.webp",
+        "caption": "TV wall",
+        "half": true
+      },
+      {
+        "src": "img/wall-kitchen-tall-units.webp",
+        "caption": "Tall units",
+        "half": true
       }
     ],
     "hero": [
@@ -549,8 +611,18 @@ window.PROJECTS = [
         "caption": "Floor plan"
       },
       {
-        "src": "img/v20-walls.webp",
-        "caption": "Wall elevations"
+        "src": "img/wall-living-shelving-wall.webp",
+        "caption": "Living room shelving wall"
+      },
+      {
+        "src": "img/wall-living-display-storage-wall.webp",
+        "caption": "Display and storage wall",
+        "half": true
+      },
+      {
+        "src": "img/wall-living-kitchen-wall.webp",
+        "caption": "Kitchen wall",
+        "half": true
       }
     ]
   },
@@ -601,8 +673,14 @@ window.PROJECTS = [
         "caption": "Floor plan"
       },
       {
-        "src": "img/rv21-walls.webp",
-        "caption": "Wall details"
+        "src": "img/wall-bedroom-bed-wall.webp",
+        "caption": "Bed wall",
+        "half": true
+      },
+      {
+        "src": "img/wall-bedroom-tv-wall.webp",
+        "caption": "TV wall",
+        "half": true
       }
     ]
   },

@@ -169,11 +169,11 @@ h3 { font-size: clamp(20px, 1.75vw, 27px); letter-spacing: .12em; }
 .p-pics button { cursor: zoom-in; aspect-ratio: 1; }
 .p-pics button:nth-child(3n + 1):not(:nth-last-child(2)):not(:only-child), .p-pics button:only-child { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
 .p-draw { padding: clamp(40px, 5vw, 80px) var(--pad); border-top: 1px solid var(--cement); }
-.p-draw img { width: auto; max-width: min(100%, 1100px); max-height: 150svh; margin: 28px auto 0; mix-blend-mode: multiply; }
-.p-draw.plan img { mix-blend-mode: normal; }
+.p-draw img { width: auto; max-width: min(100%, 1100px); max-height: 150svh; margin: 28px auto 0; }
+.p-note { padding: 0 var(--pad) clamp(40px, 5vw, 80px); color: var(--quiet); }
 @media (min-width: 900px) {
   .p-draws { display: grid; grid-template-columns: 1fr 1fr; }
-  .p-draw:not(.half) { grid-column: 1 / -1; }
+  .p-draw:not(.half), .p-note { grid-column: 1 / -1; }
 }
 .p-next { display: block; padding: clamp(56px, 8vw, 128px) var(--pad); background: var(--cement); text-decoration: none; }
 .p-next span { display: block; font: 300 clamp(27px, 4vw, 64px)/1.2 Jost, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); margin-top: 8px; }
