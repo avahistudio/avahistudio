@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /demos/
-Sitemap: https://avahistudio.github.io/avahistudio/sitemap.xml
+Sitemap: https://agorastudio.onrender.com/sitemap.xml
