@@ -131,11 +131,19 @@ h3 { font-size: clamp(20px, 1.75vw, 27px); letter-spacing: .12em; }
 .founders .role { margin-top: 4px; color: var(--quiet); }
 .founders .focus { margin-top: 22px; font: 300 clamp(21px, 1.8vw, 28px)/1.35 Jost, sans-serif; letter-spacing: .03em; color: var(--ink); }
 
+.get { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: clamp(48px, 5vw, 80px); }
+.projects .get { justify-content: center; margin-top: clamp(28px, 3vw, 44px); }
+.get small { font-size: 15px; color: var(--quiet); }
+
 /* Contact and footer */
 .contact, .foot { --column: var(--light-steel); background: var(--graphite); color: #D9DADA; }
 .contact { padding: clamp(88px, 11vw, 176px) var(--pad) clamp(64px, 8vw, 120px); }
 .contact h2 { color: #F4F3F1; }
 .contact > p { margin-top: 24px; max-width: 46ch; }
+.contact .get { max-width: none; margin-top: 36px; }
+.contact .btn { color: #F4F3F1; border-color: var(--light-steel); }
+.contact .btn:hover { background: #F4F3F1; color: var(--ink); }
+.contact .get small { display: inline; color: var(--light-steel); }
 .contact ul { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 32px; margin-top: clamp(56px, 7vw, 104px); }
 .contact small { display: block; font-size: 15px; color: var(--light-steel); }
 .contact li a, .contact li span { font: 300 clamp(20px, 1.9vw, 30px)/1.5 Jost, sans-serif; letter-spacing: .04em; color: #F4F3F1; text-decoration: none; overflow-wrap: anywhere; }
