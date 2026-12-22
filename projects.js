@@ -38,7 +38,7 @@ window.PROJECTS = [
     ],
     "drawings": [
       {
-        "src": "img/p02-plan.webp?v=2",
+        "src": "img/plan-library-cafe.webp",
         "caption": "Site plan"
       }
     ],
@@ -66,8 +66,12 @@ window.PROJECTS = [
     ],
     "drawings": [
       {
-        "src": "img/h4-plans.webp?v=2",
-        "caption": "Ground and first floor plans"
+        "src": "img/plan-ankawa-house-ground.webp",
+        "caption": "Ground floor plan"
+      },
+      {
+        "src": "img/plan-ankawa-house-first.webp",
+        "caption": "First floor plan"
       }
     ],
     "hero": [
@@ -137,7 +141,7 @@ window.PROJECTS = [
     ],
     "drawings": [
       {
-        "src": "img/p05-plan.webp",
+        "src": "img/plan-verda-padel.webp",
         "caption": "Ground floor plan"
       },
       {
@@ -222,8 +226,12 @@ window.PROJECTS = [
     ],
     "drawings": [
       {
+        "src": "img/plan-jewellery-shop.webp",
+        "caption": "Floor plan"
+      },
+      {
         "src": "img/j5-drawings.webp",
-        "caption": "Plan and wall elevations"
+        "caption": "Key plan and wall elevations"
       }
     ],
     "hero": [
@@ -249,8 +257,12 @@ window.PROJECTS = [
     ],
     "drawings": [
       {
-        "src": "img/r11-plans.webp",
-        "caption": "Floor plans"
+        "src": "img/plan-rehabilitation-centre-ground.webp",
+        "caption": "Ground floor plan"
+      },
+      {
+        "src": "img/plan-rehabilitation-centre-first.webp",
+        "caption": "First floor plan"
       }
     ],
     "hero": [
@@ -371,8 +383,12 @@ window.PROJECTS = [
     ],
     "drawings": [
       {
-        "src": "img/w9-drawings.webp",
-        "caption": "Plan and wall details"
+        "src": "img/plan-bathroom.webp",
+        "caption": "Floor plan"
+      },
+      {
+        "src": "img/w9-walls.webp",
+        "caption": "Wall elevations"
       }
     ],
     "hero": [
@@ -434,8 +450,12 @@ window.PROJECTS = [
     ],
     "drawings": [
       {
+        "src": "img/plan-villa-kitchen-dining.webp",
+        "caption": "Floor plan"
+      },
+      {
         "src": "img/k12-plan.webp",
-        "caption": "Plan and elevations"
+        "caption": "Wall elevations"
       }
     ],
     "hero": [
@@ -525,8 +545,12 @@ window.PROJECTS = [
     ],
     "drawings": [
       {
-        "src": "img/v20-drawings.webp",
-        "caption": "Plan and elevations"
+        "src": "img/plan-living-dining.webp",
+        "caption": "Floor plan"
+      },
+      {
+        "src": "img/v20-walls.webp",
+        "caption": "Wall elevations"
       }
     ]
   },
@@ -573,8 +597,12 @@ window.PROJECTS = [
     ],
     "drawings": [
       {
-        "src": "img/rv21-drawings.webp",
-        "caption": "Plan and wall details"
+        "src": "img/plan-master-bedroom-suite.webp",
+        "caption": "Floor plan"
+      },
+      {
+        "src": "img/rv21-walls.webp",
+        "caption": "Wall details"
       }
     ]
   },
@@ -615,8 +643,8 @@ window.PROJECTS = [
     ],
     "drawings": [
       {
-        "src": "img/rv22-plan.webp",
-        "caption": "Plan"
+        "src": "img/plan-master-bedroom-suite.webp",
+        "caption": "Floor plan"
       }
     ]
   },
