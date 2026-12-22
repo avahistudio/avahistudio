@@ -1,30 +1,25 @@
+/* AGORA STUDIO. Projects live in projects.js; every list, count and page here is built from them. */
 {
-  const P = window.PROJECTS;
-  const $ = (s, r = document) => r.querySelector(s);
+  const P = window.PROJECTS, W = window.IMG_W || {};
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const bySlug = s => P.find(p => p.slug === s);
   const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  root.classList.add("js");
 
-  /* Smaller copies of each render live in img/s (800 px) and img/m (1600 px); the browser picks the one that fits */
-  const W = window.IMG_W || {};
-  const fit = (src, w) => { const f = src.split("/").pop(), full = W[f]; if (!full || !/^img\/[^/]+$/.test(src)) return src;
+  /* Smaller copies of each render live in img/s (800 px) and img/m (1600 px) */
+  const file = src => src.split("/").pop();
+  const fit = (src, w) => { const f = file(src), full = W[f]; if (!full) return src;
     return w <= 800 ? "img/s/" + f : w <= 1600 && full > 1600 ? "img/m/" + f : src; };
-  const srcset = src => { const f = src.split("/").pop(), full = W[f]; if (!full || !/^img\/[^/]+$/.test(src)) return "";
+  const srcset = src => { const f = file(src), full = W[f]; if (!full) return "";
     return ` srcset="img/s/${f} 800w,${full > 1600 ? ` img/m/${f} 1600w,` : ""} ${src} ${full}w"`; };
+  const place = p => esc(p.location.split(",")[0]);
 
-  /* Hero: each render moves like a camera shot. A depth map of the render
-     drives a WebGL parallax, so near objects move more than far ones. */
-  const MOVE_ORDER = ["push", "truck", "dolly", "crane", "orbit"];
-  const heroPx = Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio || 1, 2) / 1.15;
-  const heroSet = P.flatMap(p => (p.hero || []).map(img => ({ p, img: fit(img, heroPx), depth: "img/depth/" + img.split("/").pop() })))
-    .map((x, i) => ({ ...x, move: MOVE_ORDER[i % MOVE_ORDER.length] }));
-  const SHOT = 8400, FADE = 1400; // each shot plays 8.4 s; a new one starts every 7 s
-  const slides = $("#heroSlides"), nowT = $("#nowTitle"), nowP = $("#nowPlace"), nowBar = $("#nowBar");
-  const caption = i => {
-    nowT.textContent = heroSet[i].p.title; nowP.textContent = heroSet[i].p.location;
-    nowBar.classList.remove("run"); void nowBar.offsetWidth; if (!reduce) nowBar.classList.add("run");
-  };
+  /* Pictures open from a column when they come into view */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("seen"); io.unobserve(e.target); } }), { threshold: 0, rootMargin: "0px 0px -12% 0px" });
+  const watch = r => $$(".open:not(.seen)", r).forEach(el => io.observe(el));
+
   // Camera paths: t goes 0..1 over a shot. off = sideways/vertical camera move, push = move forward.
   const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   const MOVES = {
@@ -36,22 +31,9 @@
     walkR: t => ({ x: -.016 + .03 * ease(t), y: -.006 * t, push: .02 + .2 * ease(t) }),
     orbit: t => ({ x: .03 * Math.sin((ease(t) - .5) * 2.4), y: .006 * Math.cos(ease(t) * 3), push: .07 }),
   };
-  const glOK = !reduce && (() => { try { return !!document.createElement("canvas").getContext("webgl"); } catch (e) { return false; } })();
-  if (!glOK || !cinema(slides, heroSet, {
-    visible: () => !document.hidden && scrollY < innerHeight && !document.body.classList.contains("in-project"),
-    onShot: caption, shot: SHOT, fade: FADE })) startStill();
-
-  function startStill() {
-    heroSet.forEach((x, i) => { const im = new Image(); im.src = x.img; im.alt = ""; if (i) im.loading = "lazy"; slides.appendChild(im); });
-    const imgs = [...slides.children]; let hi = -1;
-    const next = () => { hi = (hi + 1) % heroSet.length; imgs.forEach((im, i) => { im.classList.toggle("on", i === hi); }); caption(hi); };
-    next();
-    if (!reduce) setInterval(() => { if (!document.hidden && scrollY < innerHeight) next(); }, SHOT - FADE);
-  }
-
   /* Cinema: plays a list of renders as camera shots in WebGL, cross-fading from one to the next.
      shots = [{ img, depth, move }]. Returns a stop function, or null if WebGL is not available. */
-  function cinema(host, shots, { visible = () => true, onShot = () => {}, onReady = () => {}, shot = SHOT, fade = FADE, hold = false }) {
+  function cinema(host, shots, { visible = () => true, onShot = () => {}, onReady = () => {}, shot = 6800, fade = 1800, hold = false }) {
     const cv = document.createElement("canvas");
     const g = cv.getContext("webgl", { premultipliedAlpha: false, antialias: false });
     if (!g) return null;
@@ -103,7 +85,7 @@
         let el = now - start;
         const nx = (cur + 1) % n;
         if (n > 1 && el > shot && ready[nx]) { cur = nx; start += shot - fade; el -= shot - fade; onShot(cur); prep((cur + 1) % n); }
-        g.clearColor(.13, .13, .13, 1); g.clear(g.COLOR_BUFFER_BIT);
+        g.clearColor(.145, .161, .176, 1); g.clear(g.COLOR_BUFFER_BIT);
         draw(cur, el / shot, 1);
         if (n > 1 && el > shot - fade && ready[nx]) draw(nx, (el - shot + fade) / shot, clamp((el - (shot - fade)) / fade));
         if (n === 1 && hold && el > shot) { start = now - shot; }
@@ -118,308 +100,160 @@
     return ctl;
   }
 
-  /* Top bar: solid after the hero, hides on scroll down */
-  const bar = $("#bar"); let lastY = 0;
-  addEventListener("scroll", () => {
-    const y = scrollY;
-    bar.classList.toggle("solid", y > innerHeight * .6);
-    bar.classList.toggle("away", y > innerHeight && y > lastY + 4);
-    if (y < lastY - 4) bar.classList.remove("away");
-    lastY = y;
-  }, { passive: true });
+  const glOK = !reduce && (() => { try { return !!document.createElement("canvas").getContext("webgl"); } catch (e) { return false; } })();
 
-  /* Intro statement: words light up as you read down */
-  const intro = $("#introText");
-  intro.innerHTML = intro.textContent.trim().split(/\s+/).map(w => `<span class="w">${esc(w)}</span>`).join(" ");
-  const words = [...intro.querySelectorAll(".w")];
+  /* The colonnade. Each bay is a project; one stands open, and the next opens every six seconds. */
+  {
+    const picks = ["x25-1", "p05-1", "bb-3", "rv23-1", "p02-1", "j5-1", "x24-1"]
+      .map(n => ({ src: `img/${n}.webp`, p: P.find(p => p.images.includes(`img/${n}.webp`)) })).filter(x => x.p);
+    const host = $("#bays"), btn = $("#bayPause");
+    host.innerHTML = picks.map(({ src, p }, i) => `<a class="bay${i ? "" : " on"}" style="--i:${i}" href="#project-${p.slug}" aria-label="${esc(p.title)}, ${place(p)}"><span class="view"><img src="${fit(src, 1600)}"${srcset(src)} sizes="(max-width: 700px) 90vw, 60vw" alt=""><b>${esc(p.title)}, ${place(p)}</b></span></a>`).join("");
+    const bays = [...host.children]; let cur = 0, hold = reduce, over = false, last = performance.now();
+    const shown = () => bays.filter(b => b.offsetParent);
+    const open = i => { cur = i; last = performance.now(); bays.forEach((b, k) => b.classList.toggle("on", k === i)); };
+    /* Every picture is laid out at the width of an open bay, so opening one uncovers it and never stretches it */
+    const measure = () => { const n = shown().length, s = getComputedStyle(host), gap = parseFloat(s.columnGap) || 0;
+      const grow = innerWidth <= 700 ? 14 : 9; host.style.setProperty("--open", (host.clientWidth - gap * (n - 1)) * grow / (grow + n - 1) + "px"); };
+    measure(); addEventListener("resize", measure);
+    const mouse = matchMedia("(hover: hover)").matches;
+    bays.forEach((b, i) => {
+      if (mouse) b.addEventListener("mouseenter", () => { over = true; if (cur !== i) open(i); });
+      b.addEventListener("focus", () => { if (b.matches(":focus-visible")) open(i); });
+      b.addEventListener("click", e => { if (cur !== i) { e.preventDefault(); open(i); } });
+    });
+    host.addEventListener("mouseleave", () => { over = false; last = performance.now(); });
+    const label = () => { btn.textContent = hold ? "Play" : "Pause"; btn.setAttribute("aria-label", hold ? "Play the project views" : "Pause the project views"); };
+    btn.removeAttribute("aria-pressed"); btn.hidden = reduce; label();
+    btn.addEventListener("click", () => { hold = !hold; last = performance.now(); label(); });
+    setInterval(() => { if (hold || over || document.hidden || scrollY > innerHeight || performance.now() - last < 6000 || document.body.classList.contains("in-project")) return;
+      open((cur + 1) % shown().length); }, 500);
+  }
 
-  /* Summary lines and numbers are built from projects.js, so adding a project updates them */
+  /* The story. People start scattered, meet in groups, then gather into the O; the column stands up through it. */
+  {
+    const sec = $("#story"), cv = $("#crowd"), c = cv.getContext("2d"), lines = $$("#storyText p");
+    let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const N = 460, RING = 380, groups = Array.from({ length: 17 }, (_, i) => { const a = i * 2.4, r = .28 + .8 * Math.sqrt((i + .5) / 17); return [Math.cos(a) * r, Math.sin(a) * r]; });
+    const dots = Array.from({ length: N }, (_, i) => {
+      const g = groups[i % 17], a = rnd() * 6.283, r = .05 + rnd() * .1;
+      const end = i < RING ? [Math.cos(i / RING * 6.2832) * .72, Math.sin(i / RING * 6.2832) * .72] : [0, ((i - RING) / (N - RING - 1) - .5) * 1.872];
+      return { a: [rnd() * 2 - 1, rnd() * 2 - 1], b: [g[0] + Math.cos(a) * r, g[1] + Math.sin(a) * r], c: end, col: i >= RING, lag: rnd() * .35, ph: rnd() * 6.283, sp: .3 + rnd() * .7 };
+    });
+    const sm = (t, lag) => { const x = clamp((t - lag * .5) / (1 - .175)); return x * x * (3 - 2 * x); };
+    let w = 0, h = 0, r = 1;
+    const size = () => { r = Math.min(devicePixelRatio || 1, 2); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * r; cv.height = h * r; };
+    size(); addEventListener("resize", () => { size(); if (reduce) paint(1, 0); });
+    function paint(t, now) {
+      const phone = w <= 700, cx = reduce || phone ? w / 2 : w * .71, cy = reduce ? h / 2 : phone ? h * .38 : h / 2 + 44, R = reduce ? w * .52 : phone ? Math.min(w * .5, h * .29) : Math.min(w * .27, h * .42);
+      const t1 = clamp((t - .1) / .3), t2 = clamp((t - .46) / .34), done = clamp((t - .8) / .08);
+      c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h);
+      for (const d of dots) {
+        const k1 = sm(t1, d.lag), k2 = sm(t2, d.lag), drift = (1 - k2) * .018;
+        const sx = d.a[0] * (phone ? 1 : 1.15), sy = d.a[1] * 1.05;
+        let x = sx + (d.b[0] - sx) * k1, y = sy + (d.b[1] - sy) * k1;
+        x += (d.c[0] - x) * k2 + Math.sin(now / 1400 * d.sp + d.ph) * drift; y += (d.c[1] - y) * k2 + Math.cos(now / 1700 * d.sp + d.ph) * drift;
+        c.fillStyle = d.col ? "#A9B4BC" : "#E6E5E2"; c.globalAlpha = (1 - done) * (.55 + .45 * k2);
+        c.beginPath(); c.arc(cx + x * R, cy + y * R, phone ? 1.3 : 1.7, 0, 6.2832); c.fill();
+      }
+      if (done) { c.globalAlpha = done; c.lineWidth = 1.5; c.strokeStyle = "#E6E5E2"; c.beginPath(); c.arc(cx, cy, R * .72, 0, 6.2832); c.stroke();
+        c.strokeStyle = "#A9B4BC"; c.beginPath(); c.moveTo(cx, cy - R * .936); c.lineTo(cx, cy + R * .936); c.stroke(); }
+      c.globalAlpha = 1;
+    }
+    const span = [[-1, .3], [.36, .62], [.7, 2]];
+    const frame = now => {
+      const b = sec.getBoundingClientRect();
+      if (b.top < innerHeight && b.bottom > 0 && b.height) {
+        const t = clamp(-b.top / (b.height - innerHeight));
+        paint(t, now);
+        lines.forEach((l, i) => { l.style.opacity = clamp(Math.min((t - span[i][0]) / .06, (span[i][1] - t) / .06)); });
+      }
+      requestAnimationFrame(frame);
+    };
+    if (reduce) paint(1, 0); else requestAnimationFrame(frame);
+  }
+
+  /* Projects: filters, grid, summary */
   {
     const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
-    const uniq = a => [...new Set(a)];
-    const byCount = arr => { const c = {}; arr.forEach(x => c[x] = (c[x] || 0) + 1); return Object.keys(c).sort((x, y) => c[y] - c[x]); };
-    const city = p => p.location.split(",")[0].trim();
-    const types = byCount(P.map(p => p.type)).map((t, i) => i ? t.toLowerCase() : t);
-    const cities = byCount(P.map(city));
-    const countries = byCount(P.map(p => p.country || "Iraq"));
-    $("#workSummary").textContent = `${list(types)} projects in ${list(cities)}.`;
-    $("#moreBtn").textContent = `See all ${P.length} projects`;
-    $("#moreBtn").hidden = P.length <= 6;
-    const np = $("#numProjects"); np.dataset.n = P.length; np.textContent = P.length;
-    $("#numProjectsText").textContent = P.length === 1 ? "project in this portfolio" : "projects in this portfolio";
-    const nc = $("#numCountries"); nc.dataset.n = countries.length; nc.textContent = countries.length;
-    $("#numCountriesText").textContent = `${countries.length === 1 ? "country" : "countries"} with our designs: ${list(countries)}`;
-  }
-
-  /* Selected projects */
-  const feat = P.slice(0, 6);
-  $("#featGrid").classList.toggle("solo", feat.length === 1);
-  $("#featGrid").innerHTML = feat.map(p => `
-    <a class="tile" href="#project-${p.slug}">
-      <div class="ph arch"><img src="${fit(p.images[0], 1600)}"${srcset(p.images[0])} sizes="(max-width: 760px) 100vw, 50vw" alt="${esc(p.title)}, ${esc(p.location)}" loading="lazy"><span class="view" aria-hidden="true">View</span></div>
-      <div class="cap"><h3>${esc(p.title)}</h3><span class="meta">${esc(p.location)}, ${esc(p.type)}</span></div>
-    </a>`).join("");
-  $("#allList").innerHTML = P.map(p => `<li><a href="#project-${p.slug}"><strong>${esc(p.title)}</strong><span>${esc(p.location)}</span><span>${esc(p.type)}</span><img src="${fit(p.images[0], 800)}" alt="" loading="lazy"></a></li>`).join("");
-  const more = $("#moreBtn"), all = $("#all");
-  more.addEventListener("click", () => {
-    const open = all.hidden; all.hidden = !open;
-    more.setAttribute("aria-expanded", open); more.textContent = open ? "Show fewer projects" : `See all ${P.length} projects`;
-    if (open) all.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  });
-
-  /* Reveal tiles and count numbers when they come into view */
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    const t = e.target; io.unobserve(t);
-    if (t.classList.contains("tile")) t.classList.add("seen");
-    if (t.dataset.n && !reduce) {
-      const n = +t.dataset.n, suf = t.dataset.s || "", t0 = performance.now();
-      const step = now => { const k = clamp((now - t0) / 1400); t.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))) + (k === 1 ? suf : ""); if (k < 1) requestAnimationFrame(step); };
-      requestAnimationFrame(step);
-    }
-  }), { threshold: .2 });
-  document.querySelectorAll(".numbers strong").forEach(el => io.observe(el));
-
-  /* Opening: unlock scrolling once the arch has opened onto the hero */
-  if (document.documentElement.classList.contains("lock")) setTimeout(() => document.documentElement.classList.remove("lock"), 3300);
-
-  /* Floating arch preview: a render follows the cursor over a list and changes from row to row */
-  function floater(rows, srcOf) {
-    if (!matchMedia("(hover: hover) and (min-width: 761px)").matches) return;
-    const fl = document.createElement("div"); fl.className = "floater"; fl.setAttribute("aria-hidden", "true"); document.body.appendChild(fl);
-    const imgs = {}; let x = 0, y = 0, tx = 0, ty = 0, on = false, raf = 0, idle = 0;
-    const loop = () => {
-      const dx = tx - x; x += dx * .14; y += (ty - y) * .14;
-      const rot = reduce ? 0 : clamp(dx * .04, -7, 7);
-      fl.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${rot}deg)`;
-      if (on || Math.abs(dx) > .5 || ++idle < 40) raf = requestAnimationFrame(loop); else raf = 0;
+    const byCount = a => { const n = {}; a.forEach(x => n[x] = (n[x] || 0) + 1); return Object.keys(n).sort((x, y) => n[y] - n[x]); };
+    $("#projectsSummary").textContent = `${P.length} projects in ${list(byCount(P.map(p => p.location.split(",")[0].trim())))}.`;
+    const FIRST = 9, types = ["All", ...new Set(P.map(p => p.type))];
+    let type = "All", full = false;
+    const grid = $("#grid"), more = $("#more"), bar = $("#filters");
+    bar.innerHTML = types.map(t => `<button data-t="${esc(t)}" aria-pressed="${t === type}">${esc(t)}</button>`).join("");
+    const draw = () => {
+      const set = P.filter(p => type === "All" || p.type === type), show = full ? set : set.slice(0, FIRST);
+      grid.innerHTML = show.map((p, i) => `<a class="card" href="#project-${p.slug}"><div class="pic open" style="--n:${i % 3}"><img src="${fit(p.images[0], 800)}"${srcset(p.images[0])} sizes="(max-width: 700px) 92vw, (max-width: 1000px) 46vw, 31vw" alt="" loading="lazy"></div><h3>${esc(p.title)}</h3><p>${place(p)}${p.year ? ", " + esc(p.year) : ""}</p></a>`).join("");
+      more.hidden = show.length === set.length; more.textContent = `Show all ${set.length} projects`; watch(grid);
     };
-    rows.forEach(row => {
-      row.addEventListener("mouseenter", e => {
-        const src = srcOf(row);
-        if (!imgs[src]) { const im = new Image(); im.src = src; im.alt = ""; fl.appendChild(im); imgs[src] = im; }
-        Object.values(imgs).forEach(im => im.classList.toggle("show", im === imgs[src]));
-        if (!on) { x = tx = e.clientX; y = ty = e.clientY; }
-        on = true; idle = 0; fl.classList.add("on"); if (!raf) raf = requestAnimationFrame(loop);
-      });
-      row.addEventListener("mousemove", e => { tx = e.clientX; ty = e.clientY; });
-      row.addEventListener("mouseleave", () => { on = false; fl.classList.remove("on"); });
-    });
-    addEventListener("scroll", () => { if (on) { on = false; fl.classList.remove("on"); } }, { passive: true });
-  }
-  floater([...$("#servList").querySelectorAll("li")], li => fit(li.dataset.img, 800));
-  floater([...$("#allList").querySelectorAll("a")], a => $("img", a).getAttribute("src"));
-
-  /* Arch reveal: every render opens out of the Avahî arch as it scrolls into view, then settles into a rectangle */
-  const setArch = (el, p) => {
-    if (el._p === p) return; el._p = p;
-    const w = el.offsetWidth, h = el.offsetHeight, side = w * .2 * (1 - p), vw = w - 2 * side;
-    const top = h * .42 * (1 - p), r = (vw / 2) * (1 - p * p * p);
-    el.style.clipPath = p >= 1 ? "none" : `inset(${top.toFixed(1)}px ${side.toFixed(1)}px 0px ${side.toFixed(1)}px round ${r.toFixed(1)}px ${r.toFixed(1)}px 0px 0px)`;
-    el.style.setProperty("--s", (1.2 - .2 * p).toFixed(4));
-  };
-  function archFrame() {
-    const vh = innerHeight;
-    document.querySelectorAll(document.body.classList.contains("in-project") ? "#project .arch" : "#home .arch").forEach(el => {
-      const r = el.getBoundingClientRect();
-      if (r.top >= vh) return setArch(el, 0);
-      if (r.bottom < 0) return;
-      const t = clamp((vh - r.top) / (Math.min(r.height, vh) * .9 + vh * .15));
-      setArch(el, +(1 - Math.pow(1 - t, 3)).toFixed(3));
-    });
+    bar.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; type = b.dataset.t; full = false; $$("button", bar).forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); });
+    more.addEventListener("click", () => { full = true; draw(); const n = grid.children[FIRST]; if (n) n.focus({ preventScroll: true }); $$(".open", grid).slice(0, FIRST).forEach(x => x.classList.add("seen")); });
+    draw(); watch(document);
   }
 
-  /* Name window: the AVAHÎ letters grow until you fall through them into the render */
-  const nameSec = $("#name"), nameWord = $("#nameWord"), nameBg = $("#nameBg"), nameSub = $("#nameSub");
-  function nameFrame() {
-    const r = nameSec.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0) return;
-    const t = clamp(-r.top / (nameSec.offsetHeight - innerHeight));
-    nameWord.style.transform = `scale(${(1 + Math.pow(t, 2.4) * 26).toFixed(3)})`;
-    nameWord.style.opacity = 1 - clamp((t - .35) / .25);
-    nameBg.style.opacity = clamp((t - .35) / .3);
-    nameSub.style.opacity = 1 - clamp(t * 4);
-  }
-
-  /* Scroll-linked: intro words and contact parallax */
-  const contactBg = $(".contact-bg");
-  function frame() {
-    archFrame();
-    if (!document.body.classList.contains("in-project")) {
-      nameFrame();
-      const vh = innerHeight, ri = intro.getBoundingClientRect();
-      if (ri.top < vh && ri.bottom > 0) {
-        const k = clamp((vh * .85 - ri.top) / (ri.height + vh * .2));
-        const lit = Math.round(k * words.length);
-        words.forEach((w, i) => w.classList.toggle("lit", i < lit));
-      }
-      const rc = contactBg.parentElement.getBoundingClientRect();
-      if (rc.top < vh && rc.bottom > 0) contactBg.style.setProperty("--py", ((rc.top / vh) * -8).toFixed(2) + "%");
-    }
-    requestAnimationFrame(frame);
-  }
-  if (reduce) words.forEach(w => w.classList.add("lit")); else requestAnimationFrame(frame);
-
-  /* Project pages */
-  const view = $("#project");
-  let lastScroll = 0, walk = null, cameFrom = null;
-  const WALK = ["walkL", "push", "walkR", "dolly"];
-  function renderProject(slug, shared) {
-    const i = P.findIndex(p => p.slug === slug);
-    if (i < 0) return closeProject();
-    const p = P[i], n = P[(i + 1) % P.length];
-    if (!document.body.classList.contains("in-project")) lastScroll = scrollY;
-    if (walk) { walk(); walk = null; }
-    const many = p.images.length > 1;
+  /* Project page, with the walk-through: its renders play as slow forward camera moves */
+  const view = $("#project"), HOME = document.title, STEPS = ["walkL", "push", "walkR", "dolly"];
+  let walk = null, homeY = 0;
+  const stopWalk = () => { if (walk) walk(); walk = null; };
+  function showProject(slug) {
+    const i = P.findIndex(p => p.slug === slug); if (i < 0) return showHome("projects");
+    const p = P[i], n = P[(i + 1) % P.length], pics = p.images;
+    if (!document.body.classList.contains("in-project")) homeY = scrollY;
+    stopWalk();
+    const facts = [["Year", p.year], ["Location", p.location], ["Type", p.type], ["Area", p.area], ["Capacity", p.capacity], ["Our role", p.role], ["Status", p.status], ["Software", p.software]].filter(f => f[1]);
     view.innerHTML = `
-      <div class="p-hero${shared ? " no-intro" : ""}"><img src="${fit(p.images[0], 1600)}"${srcset(p.images[0])} sizes="100vw" alt="${esc(p.title)}, ${esc(p.location)}">
-        <div class="walk" hidden><span class="walk-label">${many ? "Walking through" : "Camera"}</span><span class="walk-n" aria-live="off">${many ? `1 / ${p.images.length}` : ""}</span><span class="walk-bar"><i></i></span><button class="walk-pause" aria-pressed="false">Pause</button></div>
-      </div>
-      <div class="p-head">
-        <a class="p-back" href="#work">Back to all projects</a>
-        <h1>${esc(p.title)}</h1>
-        <dl class="p-meta">${[["Year", p.year], ["Location", p.location], ["Type of project", p.type], ["Area", p.area], ["Capacity", p.capacity], ["Our role", p.role], ["Status", p.status], ["Software", p.software]].filter(r => r[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-        <div class="desc">${String(p.text).split(/\n\s*\n/).map(t => `<p>${esc(t)}</p>`).join("")}</div>
-      </div>
-      <div class="gallery">${p.images.slice(1).map((src, k) => `<button class="arch" data-k="${k + 1}" aria-label="Open image ${k + 2} of ${p.images.length}"><img src="${fit(src, 1600)}"${srcset(src)} sizes="(max-width: 760px) 100vw, 90vw" alt="${esc(p.title)}, view ${k + 2}" loading="lazy"></button>`).join("")}</div>
-      ${(p.drawings || []).map(dr => `<figure class="p-plan"><figcaption>${esc(dr.caption)}</figcaption><img src="${fit(dr.src, 1600)}"${srcset(dr.src)} sizes="100vw" alt="${esc(dr.caption)}, ${esc(p.title)}" loading="lazy"></figure>`).join("")}
-      <a class="p-next" href="#project-${n.slug}"><small>Next project</small><strong>${esc(n.title)}</strong></a>`;
-    view.hidden = false;
-    document.body.classList.add("in-project");
-    document.title = `${p.title} | Avahî Studio`;
-    scrollTo({ top: 0, behavior: "instant" });
-    const h1 = $("h1", view); h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true });
-    view.querySelectorAll(".gallery button").forEach(b => b.addEventListener("click", () => openLb(p.images, +b.dataset.k)));
-    const hero = $(".p-hero", view);
-
-    /* Walk-through: the project's renders play one after another as slow forward camera moves,
-       as if walking through the rooms. Starts after the opening, pauses when scrolled away. */
-    const SH = 6800, FD = 1800;
-    const hud = $(".walk", hero), num = $(".walk-n", hero), barI = $(".walk-bar i", hero), pauseBtn = $(".walk-pause", hero);
-    barI.style.animationDuration = (many ? SH - FD : SH) + "ms";
+      <div class="p-top"><a class="quiet" href="#projects">All projects</a><h1 tabindex="-1">${esc(p.title)}</h1><p>${esc(p.location)}</p></div>
+      <div class="walk"><img src="${fit(pics[0], 1600)}"${srcset(pics[0])} sizes="100vw" alt="${esc(p.title)}, ${esc(p.location)}"></div>
+      <div class="walk-bar"><span></span><button class="quiet" hidden>Pause</button></div>
+      <div class="p-body"><dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+        <div class="p-text">${String(p.text).split(/\n\s*\n/).map(t => `<p>${esc(t)}</p>`).join("")}</div></div>
+      ${pics.length > 1 ? `<div class="p-pics">${pics.slice(1).map((s, k) => `<button class="pic open" data-k="${k + 1}" aria-label="Open image ${k + 2} of ${pics.length}"><img src="${fit(s, 1600)}"${srcset(s)} sizes="(max-width: 700px) 100vw, 92vw" alt="${esc(p.title)}, view ${k + 2}" loading="lazy"></button>`).join("")}</div>` : ""}
+      ${(p.drawings || []).map(d => `<figure class="p-draw"><figcaption>${esc(d.caption)}</figcaption><img src="${fit(d.src, 1600)}"${srcset(d.src)} sizes="100vw" alt="${esc(d.caption)}, ${esc(p.title)}" loading="lazy"></figure>`).join("")}
+      <a class="p-next" href="#project-${n.slug}">Next project<span>${esc(n.title)}</span></a>`;
+    view.hidden = false; document.body.classList.add("in-project"); document.title = `${p.title} | AGORA STUDIO`;
+    scrollTo({ top: 0, behavior: "instant" }); $("h1", view).focus({ preventScroll: true }); watch(view);
+    $$(".p-pics button", view).forEach(b => b.addEventListener("click", () => openViewer(pics, +b.dataset.k)));
+    const box = $(".walk", view), num = $(".walk-bar span", view), btn = $(".walk-bar button", view);
+    box.addEventListener("click", () => openViewer(pics, walk ? walk.index() : 0));
+    if (!glOK) return;
     const px = Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio || 1, 2) / 1.15;
-    const shots = p.images.map((src, k) => ({ img: fit(src, px), depth: "img/depth/" + src.split("/").pop(), move: WALK[k % WALK.length] }));
-    if (glOK) setTimeout(() => {
-      if (!hero.isConnected) return;
-      walk = cinema(hero, shots, {
-        shot: SH, fade: FD, hold: !many,
-        visible: () => !document.hidden && scrollY < hero.offsetHeight * .9 && lb.hidden,
-        onReady: () => { hud.hidden = false; },
-        onShot: k => { num.textContent = many ? `${k + 1} / ${p.images.length}` : ""; barI.classList.remove("run"); void barI.offsetWidth; barI.classList.add("run"); },
-      });
-    }, shared ? 700 : 1300);
-    pauseBtn.addEventListener("click", e => { e.stopPropagation(); if (!walk) return;
-      const on = pauseBtn.getAttribute("aria-pressed") !== "true";
-      pauseBtn.setAttribute("aria-pressed", on); pauseBtn.textContent = on ? "Play" : "Pause"; hero.classList.toggle("paused", on); walk.pause(on); });
-    hero.addEventListener("click", () => openLb(p.images, walk ? walk.index() : 0));
+    setTimeout(() => { if (!box.isConnected) return;
+      walk = cinema(box, pics.map((s, k) => ({ img: fit(s, px), depth: "img/depth/" + file(s), move: STEPS[k % 4] })), {
+        hold: pics.length < 2, visible: () => !document.hidden && scrollY < box.offsetHeight + box.offsetTop && !viewer.open,
+        onReady: () => { btn.hidden = false; }, onShot: k => { num.textContent = pics.length > 1 ? `View ${k + 1} of ${pics.length}` : ""; } }); }, 1300);
+    let still = false;
+    btn.addEventListener("click", () => { still = !still; if (walk) walk.pause(still); btn.textContent = still ? "Play" : "Pause"; });
   }
-  function closeProject(target) {
-    const wasOpen = document.body.classList.contains("in-project");
-    if (wasOpen) { if (walk) { walk(); walk = null; } view.hidden = true; view.innerHTML = ""; document.body.classList.remove("in-project"); document.title = "Avahî Studio | Architecture and 3D visualization, Duhok"; }
-    const el = target && document.getElementById(target);
-    if (wasOpen && cameFrom) { const t = document.querySelector(`#featGrid a[href="#project-${cameFrom}"]`) || document.querySelector(`#allList a[href="#project-${cameFrom}"]`);
-      if (t && !t.closest("[hidden]")) { scrollTo({ top: lastScroll, behavior: "instant" }); const r = t.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) t.scrollIntoView({ block: "center", behavior: "instant" }); return; } }
-    if (el) el.scrollIntoView({ behavior: wasOpen ? "instant" : "smooth" });
-    else if (wasOpen) scrollTo({ top: lastScroll, behavior: "instant" });
+  function showHome(id) {
+    const was = document.body.classList.contains("in-project"), el = id && document.getElementById(id);
+    if (was) { stopWalk(); view.hidden = true; view.innerHTML = ""; document.body.classList.remove("in-project"); document.title = HOME; }
+    if (was && (!el || id === "projects") && homeY) scrollTo({ top: homeY, behavior: "instant" });
+    else if (el) id === "top" ? scrollTo({ top: 0, behavior: was ? "instant" : "auto" }) : el.scrollIntoView({ behavior: was ? "instant" : "auto" });
   }
-  function route(shared) {
-    const m = location.hash.match(/^#project-(.+)$/);
-    if (m) { renderProject(decodeURIComponent(m[1]), shared); cameFrom = decodeURIComponent(m[1]); }
-    else { closeProject(location.hash.slice(1)); cameFrom = null; }
-  }
-
-  /* Page transitions. Opening a project: the picture you clicked grows into the project's first image.
-     Going back: the project image shrinks into its place on the home page.
-     Anything else (next project, menu links from a project): the new page opens through the Avahî arch. */
-  let clicked = null;
-  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); clicked = a; }, true);
-  const vtName = (el, on) => { if (el) el.style.viewTransitionName = on ? "proj" : ""; };
-  const visibleImg = a => { const im = a && a.querySelector("img"); if (!im) return null;
-    const r = im.getBoundingClientRect(); return r.width > 8 && getComputedStyle(im).visibility !== "hidden" && r.bottom > 0 && r.top < innerHeight ? im : null; };
+  const route = () => { const m = location.hash.match(/^#project-(.+)$/); m ? showProject(decodeURIComponent(m[1])) : showHome(location.hash.slice(1)); };
   addEventListener("hashchange", () => {
-    const toProject = /^#project-/.test(location.hash), inProject = document.body.classList.contains("in-project");
-    if (!document.startViewTransition || reduce || (!toProject && !inProject)) return route();
-    const root = document.documentElement;
-    let oldEl = null, kind = "arch";
-    if (toProject && !inProject) oldEl = visibleImg(clicked);
-    if (!toProject && inProject) oldEl = $(".p-hero", view);
-    const prevSlug = cameFrom;
-    if (oldEl) { vtName(oldEl, true); kind = "share"; }
-    root.classList.add("vt-" + kind);
-    let newEl = null;
-    const t = document.startViewTransition(() => {
-      vtName(oldEl, false);
-      route(kind === "share");
-      if (kind !== "share") return;
-      if (toProject) newEl = $(".p-hero", view);
-      else { const a = document.querySelector(`#featGrid a[href="#project-${prevSlug}"]`) || document.querySelector(`#allList a[href="#project-${prevSlug}"]`); newEl = visibleImg(a); }
-      if (newEl) vtName(newEl, true); else { root.classList.remove("vt-share"); root.classList.add("vt-arch"); }
-    });
-    t.finished.finally(() => { vtName(newEl, false); root.classList.remove("vt-share", "vt-arch"); clicked = null; });
+    const changes = /^#project-/.test(location.hash) || document.body.classList.contains("in-project");
+    if (changes && document.startViewTransition && !reduce) { const t = document.startViewTransition(route); t.ready.catch(() => {}); t.finished.catch(() => {}); } else route();
   });
-  route();
 
-  /* Phone and tablet menu: opens through the Avahî arch, links rise one by one */
+  /* Image viewer */
+  const viewer = $("#viewer"), big = $("img", viewer); let set = [], k = 0, sx = null;
+  const step = d => { k = (k + d + set.length) % set.length; big.src = set[k]; big.alt = `Image ${k + 1} of ${set.length}`; $("#viewerN").textContent = `${k + 1} / ${set.length}`; };
+  function openViewer(images, at) { set = images; k = at; step(0); $$("[data-go]", viewer).forEach(b => b.hidden = set.length < 2); viewer.showModal(); }
+  viewer.addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.dataset.go) step(+b.dataset.go); else if (b || e.target === viewer) viewer.close(); });
+  viewer.addEventListener("keydown", e => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
+  viewer.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+  viewer.addEventListener("touchend", e => { const d = e.changedTouches[0].clientX - sx; if (sx !== null && Math.abs(d) > 50) step(d < 0 ? 1 : -1); sx = null; }, { passive: true });
+
+  /* Menu on phones and tablets */
   {
-    const btn = $("#menuBtn"), menu = $("#menu"), word = $(".menu-word", btn);
-    const rest = [$("main"), $("#project"), $(".foot")];
-    let closeT = 0;
-    const setOpen = open => {
-      clearTimeout(closeT);
-      btn.setAttribute("aria-expanded", open); word.textContent = open ? "Close" : "Menu";
-      document.documentElement.classList.toggle("menu-open", open);
-      rest.forEach(el => el.inert = open);
-      if (open) { menu.hidden = false; bar.classList.remove("away"); requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add("open"))); setTimeout(() => $("a", menu).focus({ preventScroll: true }), 350); }
-      else { menu.classList.remove("open"); closeT = setTimeout(() => { menu.hidden = true; }, reduce ? 0 : 600); }
-    };
-    btn.addEventListener("click", () => setOpen(btn.getAttribute("aria-expanded") !== "true"));
-    menu.addEventListener("click", e => { if (e.target.closest("a")) setOpen(false); });
-    addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { setOpen(false); btn.focus(); } });
-    matchMedia("(min-width: 1001px)").addEventListener("change", e => { if (e.matches && !menu.hidden) setOpen(false); });
+    const btn = $("#menuBtn"), menu = $("#menu");
+    const toggle = on => { menu.hidden = !on; btn.setAttribute("aria-expanded", on); btn.textContent = on ? "Close" : "Menu"; root.classList.toggle("menu-open", on); [$("main"), view, $(".foot")].forEach(x => x.inert = on); };
+    btn.addEventListener("click", () => toggle(menu.hidden));
+    menu.addEventListener("click", e => { if (e.target.closest("a")) toggle(false); });
+    addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { toggle(false); btn.focus(); } });
+    matchMedia("(min-width: 1001px)").addEventListener("change", e => { if (e.matches && !menu.hidden) toggle(false); });
   }
 
-  /* Filter the full project list by type. Rows glide to their new places. */
-  {
-    const chips = $("#chips"), rows = [...$("#allList").children];
-    const order = ["Landscape", "Hospitality", "Commercial", "Retail", "Healthcare", "Residential"];
-    const types = [...new Set(P.map(p => p.type))].sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
-    const count = t => P.filter(p => p.type === t).length;
-    chips.innerHTML = [["All", P.length], ...types.map(t => [t, count(t)])].map(([t, c], i) =>
-      `<button class="chip" aria-pressed="${!i}" data-t="${esc(t)}">${esc(t)}<sup>${c}</sup></button>`).join("");
-    rows.forEach((li, i) => { li.dataset.t = P[i].type; });
-    const apply = t => rows.forEach(li => { li.hidden = t !== "All" && li.dataset.t !== t; });
-    chips.addEventListener("click", e => {
-      const b = e.target.closest(".chip"); if (!b || b.getAttribute("aria-pressed") === "true") return;
-      chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b));
-      const t = b.dataset.t;
-      if (!document.startViewTransition || reduce) return apply(t);
-      document.documentElement.classList.add("vt-list");
-      rows.forEach((li, i) => li.style.viewTransitionName = "row" + i);
-      const vt = document.startViewTransition(() => apply(t));
-      vt.finished.finally(() => { rows.forEach(li => li.style.viewTransitionName = ""); document.documentElement.classList.remove("vt-list"); });
-    });
-  }
-
-  /* Lightbox */
-  const lb = $("#lightbox"), lbImg = $("img", lb);
-  let set = [], k = 0, opener = null;
-  const show = () => { lbImg.src = set[k]; lbImg.alt = `Image ${k + 1} of ${set.length}`; };
-  function openLb(images, start) { opener = document.activeElement; set = images; k = start; show(); lb.hidden = false; $(".lb-close", lb).focus(); }
-  function closeLb() { lb.hidden = true; if (opener) opener.focus(); }
-  $(".lb-close", lb).onclick = closeLb;
-  $(".lb-prev", lb).onclick = () => { k = (k - 1 + set.length) % set.length; show(); };
-  $(".lb-next", lb).onclick = () => { k = (k + 1) % set.length; show(); };
-  lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
-  /* Swipe left or right to change image on phones */
-  let sx = null, sy = 0;
-  lb.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-  lb.addEventListener("touchend", e => { if (sx === null) return;
-    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) $(dx < 0 ? ".lb-next" : ".lb-prev", lb).click(); }, { passive: true });
-  addEventListener("keydown", e => {
-    if (lb.hidden) return;
-    if (e.key === "Escape") closeLb();
-    if (e.key === "ArrowRight") $(".lb-next", lb).click();
-    if (e.key === "ArrowLeft") $(".lb-prev", lb).click();
-    if (e.key === "Tab") { const f = [...lb.querySelectorAll("button")]; const i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
-  });
+  if (location.hash) route();
 }
