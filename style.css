@@ -118,7 +118,6 @@ h3 { font-size: clamp(20px, 1.75vw, 27px); letter-spacing: .12em; }
 .columns li { position: relative; }
 .columns li + li::before, .founders article + article::before { content: ""; position: absolute; left: calc(var(--gut) * -1); top: calc(var(--over) * -1); bottom: calc(var(--over) * -1); width: 1px; background: var(--steel); }
 .columns .pic { aspect-ratio: 3 / 4; }
-.columns small { display: block; margin-top: 12px; font-size: 14px; color: var(--quiet); }
 .columns h3 { margin: 24px 0 8px; }
 
 /* Studio: the two founders, either side of the column */
