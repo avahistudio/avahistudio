@@ -139,6 +139,7 @@ h3 { font-size: clamp(20px, 1.75vw, 27px); letter-spacing: .12em; }
 .contact ul { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 32px; margin-top: clamp(56px, 7vw, 104px); }
 .contact small { display: block; font-size: 15px; color: var(--light-steel); }
 .contact li a, .contact li span { font: 300 clamp(20px, 1.9vw, 30px)/1.5 Jost, sans-serif; letter-spacing: .04em; color: #F4F3F1; text-decoration: none; overflow-wrap: anywhere; }
+.contact li a { display: block; width: fit-content; max-width: 100%; }
 .contact li a:hover { color: var(--light-steel); }
 .foot { padding: clamp(40px, 6vw, 96px) var(--pad) 28px; }
 .foot-logo { position: relative; color: #E6E5E2; width: 84%; }
