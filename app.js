@@ -152,11 +152,11 @@
         const sx = d.a[0] * (phone ? 1 : 1.15), sy = d.a[1] * 1.05;
         let x = sx + (d.b[0] - sx) * k1, y = sy + (d.b[1] - sy) * k1;
         x += (d.c[0] - x) * k2 + Math.sin(now / 1400 * d.sp + d.ph) * drift; y += (d.c[1] - y) * k2 + Math.cos(now / 1700 * d.sp + d.ph) * drift;
-        c.fillStyle = d.col ? "#A9B4BC" : "#E6E5E2"; c.globalAlpha = (1 - done) * (.55 + .45 * k2);
+        c.fillStyle = d.col ? "#8FAFCB" : "#F4F3F1"; c.globalAlpha = (1 - done) * (.55 + .45 * k2);
         c.beginPath(); c.arc(cx + x * R, cy + y * R, phone ? 1.3 : 1.7, 0, 6.2832); c.fill();
       }
-      if (done) { c.globalAlpha = done; c.lineWidth = 1.5; c.strokeStyle = "#E6E5E2"; c.beginPath(); c.arc(cx, cy, R * .72, 0, 6.2832); c.stroke();
-        c.strokeStyle = "#A9B4BC"; c.beginPath(); c.moveTo(cx, cy - R * .936); c.lineTo(cx, cy + R * .936); c.stroke(); }
+      if (done) { c.globalAlpha = done; c.lineWidth = 1.5; c.strokeStyle = "#F4F3F1"; c.beginPath(); c.arc(cx, cy, R * .72, 0, 6.2832); c.stroke();
+        c.strokeStyle = "#8FAFCB"; c.beginPath(); c.moveTo(cx, cy - R * .936); c.lineTo(cx, cy + R * .936); c.stroke(); }
       c.globalAlpha = 1;
     }
     const span = [[-1, .3], [.36, .62], [.7, 2]];
